@@ -5299,7 +5299,7 @@ API.txt for details.
 
 ;
 /*
- * The autcomplete plugin, a forked version of Bootstrap's original typeahead plugin.
+ * The autocomplete plugin, a forked version of Bootstrap's original typeahead plugin.
  *
  * Data attributes:
  * - data-control="autocomplete" - enables the autocomplete plugin
@@ -6390,6 +6390,9 @@ API.txt for details.
             $.each(vars, function(name, value){
                 $form.prepend($('<input />').attr({ type: 'hidden', name: name, value: value }));
             });
+
+            // Popups spawned within this popup need the variables too
+            oc.popup.bindToPopups($modal, vars);
         });
     };
 
@@ -7042,7 +7045,7 @@ API.txt for details.
         return this.values[property]
     }
 
-    Surface.prototype.setPropertyValue = function(property, value, supressChangeEvents, forceEditorUpdate) {
+    Surface.prototype.setPropertyValue = function(property, value, suppressChangeEvents, forceEditorUpdate) {
         if (value !== undefined) {
             this.values[property] = value
         }
@@ -7052,7 +7055,7 @@ API.txt for details.
             }
         }
 
-        if (!supressChangeEvents) {
+        if (!suppressChangeEvents) {
             if (this.originalValues[property] === undefined || !this.comparePropertyValues(this.originalValues[property], value)) {
                 this.markPropertyChanged(property, true)
             }
@@ -7083,7 +7086,7 @@ API.txt for details.
         // they depend on. All editors should be notified, including
         // editors in nested surfaces. The property name is passed as a
         // path object.property (if the property is nested), so that
-        // property depenencies could be defined as
+        // property dependencies could be defined as
         // ['property', 'object.property']
 
         for (var i = 0, len = this.editors.length; i < len; i++) {

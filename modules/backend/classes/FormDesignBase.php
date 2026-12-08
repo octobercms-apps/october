@@ -96,6 +96,15 @@ abstract class FormDesignBase extends ControllerBehavior
     }
 
     /**
+     * getDesignChangeMonitor returns true if the form should warn about unsaved changes, set with the `changeMonitor` design config.
+     */
+    public function getDesignChangeMonitor(): bool
+    {
+        // @deprecated default to true in v5, then drop the DocumentDesign override and update the docs default
+        return (bool) $this->getDesignConfig('changeMonitor', false);
+    }
+
+    /**
      * getDesignFormSize returns the page size taken from the form configuration,
      * can also specify a custom configuration name, e.g. `sidebarSize`
      */

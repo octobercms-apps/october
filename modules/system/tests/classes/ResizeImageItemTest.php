@@ -84,6 +84,97 @@ class ResizeImageItemTest extends TestCase
     }
 
     /**
+     * testUrlSchemeIsNotCheckedOnDisk ensures a non-http URL never reaches its stream wrapper, so no connection is opened.
+     */
+    public function testUrlSchemeIsNotCheckedOnDisk()
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $address = stream_socket_get_name($server, false);
+        $timeout = ini_set('default_socket_timeout', 1);
+
+        try {
+            $item = (new ResizeImageItem)->fromObject("ftp://{$address}/image.jpg");
+            $connection = @stream_socket_accept($server, 0);
+        }
+        finally {
+            ini_set('default_socket_timeout', $timeout);
+            fclose($server);
+        }
+
+        $this->assertFalse($connection);
+        $this->assertNull($item->source);
+    }
+
+    /**
+     * testLocalPathStillResolves ensures plain local paths are still read from disk.
+     */
+    public function testLocalPathStillResolves()
+    {
+        $item = (new ResizeImageItem)->fromObject($this->sourcePath);
+
+        $this->assertSame('local', $item->source);
+        $this->assertSame($this->sourcePath, $item->path);
+    }
+
+    /**
+     * testUrlPathCannotEscapeSourceRoot ensures a URL path with parent segments does not resolve to a file outside the source root.
+     */
+    public function testUrlPathCannotEscapeSourceRoot()
+    {
+        $mediaRoot = $this->makeMediaRoot();
+        $outsidePath = temp_path('resize-test-outside.jpg');
+        File::put($outsidePath, 'outside-contents');
+
+        try {
+            $plain = (new ResizeImageItem)->fromObject('https://example.test/storage/app/media/../resize-test-outside.jpg');
+            $encoded = (new ResizeImageItem)->fromObject('https://example.test/storage/app/media/%2e%2e/resize-test-outside.jpg');
+        }
+        finally {
+            File::delete($outsidePath);
+            File::deleteDirectory($mediaRoot);
+        }
+
+        $this->assertNotSame('local', $plain->source);
+        $this->assertNotSame('local', $encoded->source);
+    }
+
+    /**
+     * testUrlPathInsideSourceRootResolves ensures a URL of a file inside the source root still resolves to the local file.
+     */
+    public function testUrlPathInsideSourceRootResolves()
+    {
+        $mediaRoot = $this->makeMediaRoot();
+        File::put($mediaRoot.'/photo.jpg', 'media-contents');
+
+        try {
+            $item = (new ResizeImageItem)->fromObject('https://example.test/storage/app/media/photo.jpg');
+            $expectedPath = realpath($mediaRoot.'/photo.jpg');
+            $resolvedPath = realpath($item->path);
+        }
+        finally {
+            File::deleteDirectory($mediaRoot);
+        }
+
+        $this->assertSame('local', $item->source);
+        $this->assertSame($expectedPath, $resolvedPath);
+    }
+
+    /**
+     * makeMediaRoot points the media disk at a temporary directory and returns its path.
+     */
+    protected function makeMediaRoot(): string
+    {
+        $mediaRoot = temp_path('resize-test-media');
+        File::makeDirectory($mediaRoot, 0755, true, true);
+
+        Config::set('filesystems.disks.media.driver', 'local');
+        Config::set('filesystems.disks.media.root', $mediaRoot);
+        Config::set('filesystems.disks.media.url', '/storage/app/media');
+
+        return $mediaRoot;
+    }
+
+    /**
      * makeItem builds a resize item from the local test file
      */
     protected function makeItem(): ResizeImageItem
