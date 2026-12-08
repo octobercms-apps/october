@@ -3,6 +3,7 @@
 use Site;
 use Lang;
 use View;
+use File;
 use Flash;
 use Config;
 use System;
@@ -386,7 +387,7 @@ class Controller extends Extendable implements AjaxControllerInterface
         }
 
         $this->suppressView = true;
-        $this->execPageAction($this->action, $this->params);
+        return $this->execPageAction($this->action, $this->params);
     }
 
     /**
@@ -465,7 +466,28 @@ class Controller extends Extendable implements AjaxControllerInterface
             throw new ApplicationException(Lang::get('backend::lang.partial.invalid_name', ['name'=>e($partial)]));
         }
 
+        $folder = strpos($partial, '/') !== false ? dirname($partial) . '/' : '';
+        $partialPath = realpath($this->getViewPath($folder . '_' . strtolower(basename($partial))));
+        if (!$partialPath || !$this->isPathInViewPaths($partialPath)) {
+            throw new ApplicationException(Lang::get('backend::lang.partial.not_found_name', ['name'=>e($partial)]));
+        }
+
         return $this->makePartial($partial);
+    }
+
+    /**
+     * isPathInViewPaths checks that a resolved file sits inside one of the view paths
+     */
+    protected function isPathInViewPaths(string $filePath): bool
+    {
+        foreach ($this->getViewPaths() as $viewPath) {
+            $viewPath = realpath(File::symbolizePath($viewPath));
+            if ($viewPath && str_starts_with($filePath, $viewPath . DIRECTORY_SEPARATOR)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -503,7 +525,7 @@ class Controller extends Extendable implements AjaxControllerInterface
         try {
             try {
                 // Execute the page action so behaviors and widgets are initialized
-                $this->pageAction();
+                $actionResponse = $this->pageAction();
 
                 if ($this->fatalError) {
                     throw new ApplicationException($this->fatalError);
@@ -538,7 +560,10 @@ class Controller extends Extendable implements AjaxControllerInterface
                  *     });
                  *
                  */
-                if ($event = $this->fireSystemEvent('backend.ajax.beforeRunHandler', [$handler])) {
+                if ($actionResponse instanceof \Symfony\Component\HttpFoundation\RedirectResponse) {
+                    $response = ajax()::wrap($actionResponse);
+                }
+                elseif ($event = $this->fireSystemEvent('backend.ajax.beforeRunHandler', [$handler])) {
                     $response = ajax()::wrap($event);
                 }
                 else {

@@ -288,12 +288,17 @@ class ResizeImageItem extends ElementBase
     protected function parseFileName($filePath): ?string
     {
         // Local disk path
-        if (file_exists($filePath)) {
+        if (!str_contains($filePath, '://') && file_exists($filePath)) {
             return $filePath;
         }
 
         // Pop off URI from URL
         $path = urldecode(parse_url($filePath, PHP_URL_PATH));
+
+        // Parent segments would resolve to a file outside the source root
+        if (preg_match('#(^|[/\\\\])\.\.([/\\\\]|$)#', $path)) {
+            return null;
+        }
 
         foreach ($this->getAvailableSources() as $source) {
             if ($source['disk'] !== 'local') {

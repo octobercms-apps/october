@@ -25,7 +25,7 @@ final class SecurityPolicy implements SecurityPolicyInterface
      */
     protected $blockedClassMethods = [
         \October\Rain\Database\Attach\File::class => [
-            'fromPost', 'fromData', 'fromUrl', 'getDisk'
+            'fromPost', 'fromFile', 'fromData', 'fromUrl', 'getDisk'
         ],
         \Illuminate\Database\Query\Builder::class => [
             'insert', 'insertOrIgnore', 'insertGetId', 'insertUsing', 'insertOrIgnoreUsing',
@@ -34,10 +34,13 @@ final class SecurityPolicy implements SecurityPolicyInterface
             'increment', 'incrementEach', 'decrement', 'decrementEach',
             'from', 'fromRaw', 'fromSub',
             'getConnection', 'toRawSql',
-            'selectRaw', 'selectSub', 'whereRaw', 'orWhereRaw',
+            'selectRaw', 'selectSub', 'selectExpression', 'whereRaw', 'orWhereRaw',
             'havingRaw', 'orHavingRaw',
             'orderByRaw', 'groupByRaw',
             'joinSub', 'leftJoinSub', 'rightJoinSub', 'crossJoinSub',
+            'join', 'joinWhere', 'leftJoin', 'leftJoinWhere', 'rightJoin', 'rightJoinWhere',
+            'crossJoin', 'joinLateral', 'leftJoinLateral', 'union', 'unionAll',
+            'lock', 'dd', 'ddRawSql', 'dump', 'dumpRawSql',
             'raw', 'rawValue',
             'aggregate', 'numericAggregate',
             'when', 'unless', 'tap', 'pipe', 'beforeQuery',
@@ -45,7 +48,8 @@ final class SecurityPolicy implements SecurityPolicyInterface
             'each', 'eachById',
         ],
         \Illuminate\Database\Eloquent\Builder::class => [
-            'forceDelete',
+            'forceDelete', 'restore', 'restoreOrCreate', 'createOrRestore',
+            'fromQuery', 'hydrate',
             'create', 'createQuietly', 'forceCreate', 'forceCreateQuietly',
             'firstOrCreate', 'createOrFirst', 'updateOrCreate', 'incrementOrCreate',
             'fillAndInsert', 'fillAndInsertOrIgnore', 'fillAndInsertGetId',
@@ -59,6 +63,18 @@ final class SecurityPolicy implements SecurityPolicyInterface
             'push', 'pushQuietly',
             'fill', 'forceFill',
             'setTable',
+            'setAttribute', 'setRawAttributes', 'newFromBuilder', 'offsetSet', 'offsetUnset',
+            'forceSave', 'incrementQuietly', 'decrementQuietly',
+            'touchQuietly', 'touchOwners',
+            'bindDeferred', 'unbindDeferred', 'commitDeferred', 'cancelDeferred',
+            'makeRoot', 'makeChildOf', 'moveLeft', 'moveRight', 'moveBefore', 'moveAfter',
+            'moveToNewParent', 'storeNewParent', 'deleteDescendants', 'restoreDescendants',
+            'shiftSiblingsForRestore', 'setDepth', 'resetTreeNesting', 'resetTreeOrphans',
+            'setSortableOrder', 'resetSortableOrdering', 'setSortableRelationOrder',
+            'savePropagate', 'propagateToSite', 'deleteForSite', 'restoreForSite', 'findOrCreateForSite',
+            'multisiteAfterCreate', 'multisiteSaveComplete', 'multisiteAfterDelete', 'multisiteAfterRestore',
+            'saveAsFirstDraft', 'createNewDraft', 'saveVersionSnapshot', 'restoreVersionSnapshot',
+            'duplicateRecord',
             'loadAggregate', 'loadMorphAggregate',
             'withoutTouching', 'withoutTouchingOn', 'withoutEvents', 'withoutBroadcasting',
             'withoutTimestamps', 'withoutTimestampsOn', 'unguarded',
@@ -127,6 +143,7 @@ final class SecurityPolicy implements SecurityPolicyInterface
         'extendableCall',
         'extendableCallStatic',
         'extendableExtendCallback',
+        'extendableSet',
         'extendClassWith',
         'implementClassWith',
         'addDynamicMethod',
@@ -199,7 +216,7 @@ final class SecurityPolicy implements SecurityPolicyInterface
      * checkSecurity
      * @throws SecurityError
      */
-    public function checkSecurity($tags, $filters, $functions): void
+    public function checkSecurity($tags, $filters, $functions, array $tests = []): void
     {
     }
 

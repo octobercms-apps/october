@@ -124,7 +124,7 @@ class ThemeData extends Model
         $cacheKey = static::getCacheKey($dirName);
 
         if (is_array($cacheData = Cache::get($cacheKey))) {
-            return self::$instances[$dirName] = static::newFromCache($cacheData);
+            return self::$instances[$instanceKey] = static::newFromCache($cacheData);
         }
 
         try {
@@ -179,7 +179,7 @@ class ThemeData extends Model
     }
 
     /**
-     * afterFetch the model, intiialize model relationships based on form field definitions.
+     * afterFetch the model, initialize model relationships based on form field definitions.
      */
     public function afterFetch()
     {

@@ -17,18 +17,20 @@ return [
 
    /*
     |--------------------------------------------------------------------------
-    | Automatically Rename Filenames
+    | Automatically Rename Media Items (Files & Folders)
     |--------------------------------------------------------------------------
     |
-    | When a media file is uploaded, automatically transform its filename to
-    | something consistent. The "slug" mode will slug the file name for all
-    | uploads.
+    | When a media file is uploaded or a folder is created/renamed, automatically
+    | transform its name to something consistent. The "slug" mode will slug
+    | the item name for all operations.
     |
     | Supported: "null", "slug"
     |
     */
 
     'auto_rename' => env('MEDIA_AUTO_RENAME', null),
+
+    'auto_rename_folders' => env('MEDIA_AUTO_RENAME_FOLDERS', null),
 
    /*
     |--------------------------------------------------------------------------
@@ -47,7 +49,7 @@ return [
     | Ignored Files and Patterns
     |--------------------------------------------------------------------------
     |
-    | The media manager wil ignore file names and patterns specified here
+    | The media manager will ignore file names and patterns specified here
     |
     */
 

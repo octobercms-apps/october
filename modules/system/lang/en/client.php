@@ -43,7 +43,7 @@ return [
         'insert_image' => 'Insert Media Image',
         'insert_video' => 'Insert Media Video',
         'insert_audio' => 'Insert Media Audio',
-        'invalid_file_empty_insert' => 'Please select file to insert a links to.',
+        'invalid_file_empty_insert' => 'Please select a file to insert a link to.',
         'invalid_file_single_insert' => 'Please select a single file.',
         'invalid_image_empty_insert' => 'Please select image(s) to insert.',
         'invalid_video_empty_insert' => 'Please select a video file to insert.',
@@ -103,6 +103,9 @@ return [
     'eventlog' => [
         'show_stacktrace' => 'Show the stacktrace',
         'hide_stacktrace' => 'Hide the stacktrace',
+        'copy' => 'Copy',
+        'copied' => 'Copied',
+        'copy_failed' => 'Unable to copy to the clipboard.',
         'tabs' => [
             'formatted' => 'Formatted',
             'raw' => 'Raw',

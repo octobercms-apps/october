@@ -18,7 +18,7 @@ final class SecurityPolicyLegacy implements SecurityPolicyInterface
      * @var array blockedClassMethods is a list of forbidden classes and methods
      */
     protected $blockedClassMethods = [
-        \October\Rain\Database\Attach\File::class => ['fromPost', 'fromData', 'fromUrl', 'getDisk'],
+        \October\Rain\Database\Attach\File::class => ['fromPost', 'fromFile', 'fromData', 'fromUrl', 'getDisk'],
     ];
 
     /**
@@ -92,7 +92,7 @@ final class SecurityPolicyLegacy implements SecurityPolicyInterface
      * checkSecurity
      * @throws SecurityError
      */
-    public function checkSecurity($tags, $filters, $functions): void
+    public function checkSecurity($tags, $filters, $functions, array $tests = []): void
     {
     }
 
